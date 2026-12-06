@@ -623,6 +623,13 @@ button:focus-visible{outline:4px solid #ffcf4a;outline-offset:4px;box-shadow:0 0
 #levels .lv .bar{background:#c9d9e8}
 #levels .lv .bar i{background:linear-gradient(90deg,#2676c9,#6742b5)}
 
+/* v2.6.11: reliable TV focus navigation and improved Arabic typography */
+html,body{scroll-behavior:smooth}
+button,[tabindex="0"]{scroll-margin:18px;}
+button:focus-visible,[tabindex="0"]:focus-visible{outline:5px solid #ffe16b!important;outline-offset:4px!important;filter:drop-shadow(0 0 7px #ffe16b88);}
+[dir="rtl"],.ar{font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;font-kerning:normal;font-feature-settings:"kern" 1,"liga" 1,"calt" 1;text-rendering:optimizeLegibility;line-height:1.8;}
+body[data-lang="ar"] .lv b,body[data-lang="ar"] .task,body[data-lang="ar"] .bub,body[data-lang="ar"] .answer-title{line-height:1.85;letter-spacing:0;}
+.about-card,[role="dialog"]{overscroll-behavior:contain;}
 </style>
 </head>
 <body>
@@ -782,18 +789,19 @@ function jumpIt(e){e.classList.remove('jump');void e.offsetWidth;e.classList.add
 function say(m){var p=String(m||'').split(' · ');if(lang=='de'){speak(p[1]||p[0],'de-DE')}else if(lang=='ar'){speak(p[0],'ar-SA')}else{speak(p[0],'ar-SA');if(p[1])setTimeout(function(){speak(p[1],'de-DE')},1700)}}
 function sayQuestion(){if(!q)return;var prompt=q.say&&q.say.indexOf(' · ')>=0?q.say:q.task;say(prompt)}
 function renderAlbum(){var a=$('album');if(a)a.innerHTML=IC.map(function(e,i){return '<i class="'+(done(i)?'':'off')+'">'+e+'</i>'}).join('');var g=$('greet');if(g)g.textContent=T('أَهْلًا يا مالِكْ ومُحَمَّد وأَصْدِقائِهِما! · Hallo Malik, Mohammad und ihre Freunde!')}
-function navScope(){if(arcadeOpen)return $('arcade');if($('aboutPanel').classList.contains('open'))return $('aboutPanel');if($('bonusGame').classList.contains('open'))return $('bonusGame');if($('game').style.display==='block')return $('game');if($('win').style.display==='block')return $('win');return $('menu')}
+function navScope(){if(arcadeOpen)return $('arcade');if($('aboutPanel').classList.contains('open'))return $('aboutPanel');if($('bonusGame').classList.contains('open'))return $('bonusGame');if($('game').style.display==='block')return $('game');if($('win').style.display==='block')return $('win');return document.querySelector('.wrap')||document.body}
  function navFocus(dir){
-  var scope=navScope(),activeNow=document.activeElement;
-  if(scope===$('menu')&&dir==='ArrowUp'&&activeNow&&activeNow.classList&&activeNow.classList.contains('lv')){var levels=[].slice.call($('levels').querySelectorAll('.lv')),top=Infinity;levels.forEach(function(x){top=Math.min(top,x.getBoundingClientRect().top)});if(activeNow.getBoundingClientRect().top<=top+12){$('aboutBtn').focus();return;}}
-  if(scope===$('menu')&&dir==='ArrowDown'&&activeNow&&activeNow.closest&&activeNow.closest('header')){var firstLevel=$('levels').querySelector('.lv');if(firstLevel){firstLevel.focus();return;}}
-  var els=[].filter.call(scope.querySelectorAll('button:not([disabled]),[tabindex="0"]'),function(b){var r=b.getBoundingClientRect(),s=getComputedStyle(b);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&!b.closest('[aria-hidden="true"]')});
-  if(!els.length)return;var a=document.activeElement;if(els.indexOf(a)<0){els[0].focus();return}
-  var r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,best=null,score=Infinity,axis=dir==='ArrowLeft'||dir==='ArrowRight'?'x':'y';
-  els.forEach(function(b){if(b===a)return;var q=b.getBoundingClientRect(),x=q.left+q.width/2-cx,y=q.top+q.height/2-cy,primary=axis==='x'?x:y,secondary=axis==='x'?y:x,forward=dir==='ArrowRight'||dir==='ArrowDown';if(forward?primary<=2:primary>=-2)return;var s=Math.abs(primary)+Math.abs(secondary)*2.8;if(s<score){score=s;best=b}});
-  if(!best){var candidates=els.filter(function(b){if(b===a)return false;var q=b.getBoundingClientRect(),p=axis==='x'?q.left+q.width/2-cx:q.top+q.height/2-cy;return dir==='ArrowRight'||dir==='ArrowDown'?p<0:p>0});candidates.sort(function(b,c){var x=b.getBoundingClientRect(),y=c.getBoundingClientRect();return axis==='x'?(dir==='ArrowRight'?x.left-y.left:y.left-x.left):(dir==='ArrowDown'?x.top-y.top:y.top-x.top)});best=candidates[0]}
-  if(best){best.focus();best.scrollIntoView({block:'nearest',inline:'nearest'})}
+  var scope=navScope();
+  var els=[].filter.call(scope.querySelectorAll('button:not([disabled]),[tabindex="0"]'),function(b){var r=b.getBoundingClientRect(),cs=getComputedStyle(b);return r.width>0&&r.height>0&&cs.visibility!=='hidden'&&cs.display!=='none'&&cs.visibility!=='collapse'&&!b.closest('[aria-hidden="true"]')&&!b.closest('[inert]')});
+  if(!els.length)return;
+  var a=document.activeElement;
+  if(els.indexOf(a)<0){els[0].focus();els[0].scrollIntoView({block:'nearest',inline:'nearest'});return;}
+  var r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,best=null,score=Infinity,axis=(dir==='ArrowLeft'||dir==='ArrowRight')?'x':'y',forward=(dir==='ArrowRight'||dir==='ArrowDown');
+  els.forEach(function(b){if(b===a)return;var q=b.getBoundingClientRect(),x=q.left+q.width/2-cx,y=q.top+q.height/2-cy,p=axis==='x'?x:y,secondary=axis==='x'?y:x;if(forward?p<=3:p>=-3)return;var d=Math.abs(p)+Math.abs(secondary)*2.2;if(d<score){score=d;best=b;}});
+  if(!best){var candidates=els.filter(function(b){if(b===a)return false;var q=b.getBoundingClientRect(),p=axis==='x'?q.left+q.width/2-cx:q.top+q.height/2-cy;return forward?p< -3:p>3;});candidates.sort(function(b,c){var x=b.getBoundingClientRect(),y=c.getBoundingClientRect();if(axis==='x')return forward?x.left-y.left:y.left-x.left;return forward?x.top-y.top:y.top-x.top;});best=candidates[0];}
+  if(best){best.focus();best.scrollIntoView({block:'nearest',inline:'nearest'});}
  }
+
 function chime(ok){if(window.AndroidSound){try{if(ok)AndroidSound.playCorrect();else AndroidSound.playWrong();return}catch(e){}}if(ok)seq([523,659,784,1047],'triangle',.4,.11);else seq([300,220],'sawtooth',.15,.22)}
 function speak(t,l){if(!sound)return;l=l||'de-DE';if(String(l).toLowerCase().indexOf('ar')===0)t=String(t).replace(/مال[\u064B-\u065F]*ك[\u064B-\u065F]*/g,'مالِكْ');try{if(window.AndroidSound&&AndroidSound.speak){AndroidSound.speak(t,l);return}if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=l;u.rate=.88;var v=speechSynthesis.getVoices().filter(function(x){return x.lang&&x.lang.toLowerCase().indexOf(l.slice(0,2))==0})[0];if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 
@@ -807,7 +815,7 @@ function renderMenu(){var h='';L.forEach(function(l,i){var n=Math.min(prog[i]||0
  h+='<button class="lv'+(done(i)?' done':'')+'" data-i="'+i+'"'+(u?'':' disabled')+' style="border-top:7px solid hsl('+(i*36+170)+' 65% 58%)"><div class="ic">'+(u?IC[i]:'🔒')+'</div><b>'+(done(i)?'✅ ':'')+(i+1)+'. '+(lang=='de'?l.de:l.ar)+'</b>'+(lang=='both'?'<span>'+l.de+'</span>':'')+'<div class="bar"><i style="width:'+(n/NEED*100)+'%"></i></div></button>'});
  $('levels').innerHTML=h;renderAlbum();
  [].forEach.call(document.querySelectorAll('.lv'),function(b){b.onclick=function(){if(!b.disabled)start(+b.dataset.i)}});
- var f=document.querySelector('.lv:not([disabled]):not(.done)')||document.querySelector('.lv');if(f&&$('menu').style.display!=='none')try{f.focus({preventScroll:true})}catch(e){}}
+ var f=$('updateHomeBtn')||document.querySelector('.lv:not([disabled]):not(.done)')||document.querySelector('.lv');if(f&&$('menu').style.display!=='none')try{f.focus({preventScroll:true})}catch(e){}}
 
 function show(id){['menu','game','win'].forEach(function(s){$(s).style.display=s==id?'block':'none'})}
 function start(i){cur=i;d=Math.min(2,Math.floor((prog[i]||0)/3));streak=0;miss=0;run=0;show('game');next();var k0=document.querySelector('#pad [data-k="5"]');if(k0)try{k0.focus()}catch(e){}}
@@ -851,7 +859,7 @@ $('nextlv').onclick=function(){start(cur+1)};
 $('snd').onclick=function(){sound=!sound;store.set('r100s',sound);$('snd').textContent=sound?'🔊':'🔇'};
 $('rst').onclick=function(){if(confirm(T('مسح كل التقدم؟ · Fortschritt löschen?'))){prog={};store.set('r100',prog);renderMenu()}};
 $('snd').textContent=sound?'🔊':'🔇';
-var APP_VERSION='2.6.9';
+var APP_VERSION='2.6.11';
 var RELEASES_API='https://api.github.com/repos/anaskasham/MeinMathetrainer/releases/latest';
 var releaseDownload='';
 function aboutStatus(ar,de){$('updateStatus').innerHTML='<div class="ar" dir="rtl">'+ar+'</div><div class="de" dir="ltr">'+de+'</div>';}
