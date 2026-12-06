@@ -601,6 +601,15 @@ button:focus-visible{outline:4px solid #ffcf4a;outline-offset:4px;box-shadow:0 0
  #arcStage>.arc-actions{width:100%;justify-content:center}
 }
 
+
+ /* v2.6.5 readability and multi-answer support */
+ #game .task,#game .eq,#game .steps{color:#123d52!important;text-shadow:none!important;font-weight:900}
+ #game .eq{letter-spacing:.025em}
+ #game .eq .answer-slot{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;min-width:1.55em;min-height:1.15em;margin:0 .08em;padding:0 .12em;border:3px solid #d5a83b;border-radius:14px;background:#fff8df;color:#123d52;font:inherit;line-height:1.05;box-shadow:0 3px 0 #9c7a32;cursor:pointer;touch-action:manipulation}
+ #game .eq .answer-slot.active,#game .eq .answer-slot:focus{outline:4px solid #2187b5;outline-offset:3px;background:#e4f4ff;color:#102f4b}
+ #game .steps{color:#164d69!important}
+ #game .task{color:#143f55!important}
+
 </style>
 </head>
 <body>
@@ -707,7 +716,8 @@ function blocks(n){var t=Math.floor(n/10),o=n%10,h='<div class="blocks">';
  if(o){h+='<div class="ones">';for(var j=0;j<o;j++)h+='<div class="one"></div>';h+='</div>'}
  return h+'</div>'}
 function wall(a,b,c){return '<div class="wall"><div><span>?</span></div><div><span>?</span><span>?</span></div><div><span>'+a+'</span><span>'+b+'</span><span>'+c+'</span></div></div>'}
-function blank(){return '<u id="bl">&nbsp;</u>'}
+var blankCount=0,answerValues=[],activeBlank=0;
+ function blank(){var n=blankCount++;return '<button type="button" class="answer-slot" data-slot="'+n+'" aria-label="خانة الإجابة '+(n+1)+'">&nbsp;</button>'}
 
 /* ---- levels: gen(d) d=0..2 adaptive difficulty ---- */
 var L=[
@@ -739,7 +749,7 @@ var L=[
   return {task:'احسب على طريقتك · Rechne auf deinem Weg',vis:d==0?blocks(a)+blocks(b):'',eq:a+(s?' − ':' + ')+b+' = '+blank(),ans:s?a-b:a+b,say:a+(s?' minus ':' plus ')+b,help:'أولاً العشرات ثم الآحاد · erst Zehner, dann Einer: '+a+(s?' − ':' + ')+Math.floor(b/10)*10}}},
  {ar:'ضعف · نصف · جدران الأعداد',de:'Verdoppeln, Halbieren, Zahlenmauern',gen:function(d){var k=R(0,d==0?1:2);
   if(k==0){var n=R(1,[10,20,45][d])*(d==2?1:1);return {task:'ضاعف · Verdopple',vis:'',eq:n+' + '+n+' = '+blank(),ans:2*n,say:'Verdopple '+n,help:n+' + '+n}}
-  if(k==1){var h=R(1,[20,25,49][d]);return {task:'نصّف · Halbiere',vis:'',eq:2*h+' = '+blank()+' + '+blank(),ans:h,say:'Halbiere '+2*h,help:'نصف '+2*h+' · Hälfte von '+2*h}}
+  if(k==1){var h=R(1,[20,25,49][d]);return {task:'نصّف · Halbiere',vis:'',eq:2*h+' = '+blank()+' + '+blank(),ans:[h,h],say:'Halbiere '+2*h,help:'نصف '+2*h+' · Hälfte von '+2*h}}
   var a=R(1,[10,15,25][d]),b=R(1,[10,15,25][d]),c=R(1,[10,15,25][d]);
   return {task:'ما العدد في القمة؟ · Zahlenmauer: oben = ?',vis:wall(a,b,c),eq:'',ans:a+b+b+c,say:'Zahlenmauer',help:'('+a+'+'+b+') + ('+b+'+'+c+')'}}}
 ];
@@ -776,17 +786,17 @@ function renderMenu(){var h='';L.forEach(function(l,i){var n=Math.min(prog[i]||0
 
 function show(id){['menu','game','win'].forEach(function(s){$(s).style.display=s==id?'block':'none'})}
 function start(i){cur=i;d=Math.min(2,Math.floor((prog[i]||0)/3));streak=0;miss=0;run=0;show('game');next();var k0=document.querySelector('#pad [data-k="5"]');if(k0)try{k0.focus()}catch(e){}}
-function next(){locked=false;input='';miss=0;heroIndex=(heroIndex+1)%HEROES.length;q=L[cur].gen(d);
- $('task').textContent=T(q.task);$('vis').innerHTML=q.vis||'';$('vis').setAttribute('aria-label','تمثيل بصري للعشرات والآحاد');$('eq').innerHTML=q.eq||'';$('steps').textContent=q.steps||'';
+function next(){locked=false;input='';miss=0;blankCount=0;activeBlank=0;heroIndex=(heroIndex+1)%HEROES.length;q=L[cur].gen(d);answerValues=new Array(Math.max(blankCount,Array.isArray(q.ans)?q.ans.length:0)).fill('');
+ $('task').textContent=T(q.task);$('vis').innerHTML=q.vis||'';$('vis').setAttribute('aria-label','تمثيل بصري للعشرات والآحاد');$('eq').innerHTML=q.eq||'';$('ans').style.display=blankCount?'none':'';$('steps').textContent=q.steps||'';[].forEach.call($('eq').querySelectorAll('.answer-slot'),function(b){b.addEventListener('focus',function(){activeBlank=+b.dataset.slot;input=answerValues[activeBlank]||'';showInput()});b.addEventListener('click',function(){activeBlank=+b.dataset.slot;input=answerValues[activeBlank]||'';showInput()})});
  $('ans').innerHTML='&nbsp;';bub(T('هَيَّا يا مالِكْ! · Los, Malik!'),'');setMas('hi');
  var n=Math.min(prog[cur]||0,NEED);$('pb').style.width=(n/NEED*100)+'%';setStars(n);
  $('card').classList.remove('pop','flash-ok','flash-no');void $('card').offsetWidth;$('card').classList.add('pop');
  setTimeout(function(){sayQuestion()},250)}
-function showInput(){var t=input||'\u00a0';$('ans').textContent=t;var b=$('bl');if(b)b.textContent=input||'\u00a0'}
+function showInput(){var t=input||'\u00a0';$('ans').textContent=t;if(blankCount){[].forEach.call($('eq').querySelectorAll('.answer-slot'),function(b){var i=+b.dataset.slot;b.textContent=answerValues[i]||'\u00a0';b.classList.toggle('active',i===activeBlank)})}}
 function press(k){if(locked)return;if(k!=='✓')tick();
- if(k==='⌫'){input=input.slice(0,-1)}else if(k==='✓'){return check()}else if(input.length<3){input+=k}
- showInput()}
-function check(){if(!input||locked)return;var ok=+input===q.ans;
+ if(k==='✓'){return check()}if(k==='⌫'){input=input.slice(0,-1)}else if(input.length<3){input+=k}
+ if(blankCount)answerValues[activeBlank]=input;showInput()}
+function check(){if(locked)return;var ok;if(blankCount){ok=answerValues.length===q.ans.length&&answerValues.every(function(v,i){return v!==''&&+v===q.ans[i]})}else{if(!input)return;ok=+input===q.ans}
  if(ok){locked=true;chime(true);setMas('ok');run++;$('card').classList.add('pop');var pm=praise((prog[cur]||0)+1);bub(T(pm),'ok');flash('flash-ok');say(pm);
   prog[cur]=(prog[cur]||0)+1;store.set('r100',prog);streak++;celebrateAnswer();
   if(streak>=2&&d<2){d++;streak=0}
@@ -795,7 +805,7 @@ function check(){if(!input||locked)return;var ok=+input===q.ans;
  else{chime(false);setMas('bad');miss++;streak=0;if(d>0&&miss>=1)d--;
   var wm=WR[R(0,WR.length-1)];bub(T(wm)+(miss>=2?'<br><small>'+T(q.help)+'</small>':''),'no');flash('flash-no');say(wm);run=0;
   if(miss>=2&&q.vis===''&&!$('steps').textContent)$('steps').textContent=T(q.help);
-  input='';showInput()}}
+  input='';answerValues=answerValues.map(function(){return ''});activeBlank=0;showInput()}}
 function finish(){var last=cur>=L.length-1;show('win');var rp=[[2,3],[6,7],[4,5],[0,1]][cur%4];$('mas2').innerHTML='<span class="'+portraitClass(rp[0])+'" role="img" aria-label="الشخصية الأولى"></span><span class="'+portraitClass(rp[1])+'" role="img" aria-label="الشخصية الثانية"></span>';confetti();fanfare();$('stk').textContent=IC[cur];say('مُمْتازٌ! أَكْمَلْتَ الْمُسْتَوَى يا مالِكْ! · Ausgezeichnet, Malik! Stufe geschafft');
  $('wintxt').textContent=LT(cur);
  $('nextlv').style.display=last?'none':'inline-block';
@@ -815,7 +825,7 @@ $('nextlv').onclick=function(){start(cur+1)};
 $('snd').onclick=function(){sound=!sound;store.set('r100s',sound);$('snd').textContent=sound?'🔊':'🔇'};
 $('rst').onclick=function(){if(confirm(T('مسح كل التقدم؟ · Fortschritt löschen?'))){prog={};store.set('r100',prog);renderMenu()}};
 $('snd').textContent=sound?'🔊':'🔇';
-var APP_VERSION='2.6.4';
+var APP_VERSION='2.6.5';
 var RELEASES_API='https://api.github.com/repos/anaskasham/MeinMathetrainer/releases/latest';
 var releaseDownload='';
 function aboutStatus(ar,de){$('updateStatus').innerHTML='<div class="ar" dir="rtl">'+ar+'</div><div class="de" dir="ltr">'+de+'</div>';}
