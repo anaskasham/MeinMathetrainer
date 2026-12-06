@@ -796,7 +796,7 @@ function showInput(){var t=input||'\u00a0';$('ans').textContent=t;if(blankCount)
 function press(k){if(locked)return;if(k!=='✓')tick();
  if(k==='✓'){return check()}if(k==='⌫'){input=input.slice(0,-1)}else if(input.length<3){input+=k}
  if(blankCount)answerValues[activeBlank]=input;showInput()}
-function check(){if(locked)return;var ok;if(blankCount){ok=answerValues.length===q.ans.length&&answerValues.every(function(v,i){return v!==''&&+v===q.ans[i]})}else{if(!input)return;ok=+input===q.ans}
+function check(){if(locked)return;var ok;if(blankCount){if(Array.isArray(q.ans)){ok=answerValues.length===q.ans.length&&answerValues.every(function(v,i){return v!==''&&+v===q.ans[i]})}else{ok=answerValues[0]!==''&&+answerValues[0]===q.ans}}else{if(!input)return;ok=+input===q.ans}
  if(ok){locked=true;chime(true);setMas('ok');run++;$('card').classList.add('pop');var pm=praise((prog[cur]||0)+1);bub(T(pm),'ok');flash('flash-ok');say(pm);
   prog[cur]=(prog[cur]||0)+1;store.set('r100',prog);streak++;celebrateAnswer();
   if(streak>=2&&d<2){d++;streak=0}
