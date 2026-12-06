@@ -932,6 +932,8 @@ window.__back=function(){if($('game').style.display==='block'||$('win').style.di
 var arcadeOpen=false,arcMode='candy',arcRaf=0,arcScore=0,arcMoves=12,arcGoal=360,arcStageNo=1,arcKeys={},arcCandy=[],arcSelected=-1,arcBusy=false;
 var ARC_STAGE_GOALS=[360,540,720,900,1080],ARC_STAGE_MOVES=12,ARC_N=5,ARC_ICONS=['🍓','🍬','🍋','🍇','🍭','🍊'];
 var ARC_PAIRS=[[2,3,'عمر وهنا'],[6,7,'سعود وسارة'],[4,5,'راشد ونورة'],[0,1,'مالِكْ ومحمد']];
+var arcSuppressCandyClick=false;
+$('candyBoard').addEventListener('click',function(e){if(arcSuppressCandyClick){e.preventDefault();e.stopPropagation();arcSuppressCandyClick=false;}},true);
 function arcadeText(ar,de){return lang==='de'?de:(lang==='both'?ar+' · '+de:ar);}
 function showArcCheer(){
  var pair=ARC_PAIRS[(arcStageNo-1)%ARC_PAIRS.length];
@@ -1014,8 +1016,7 @@ function startCandy(stage){
   if(!m.length){swap(a,b);arcSelected=b;render();return;}
   arcSelected=-1;arcMoves--;arcBusy=true;resolve(m);
  }
- var pointerStart=null,suppressCandyClick=false;
- board.addEventListener('click',function(e){if(suppressCandyClick){e.preventDefault();e.stopPropagation();suppressCandyClick=false;}},true);
+ var pointerStart=null;
  board.onpointerdown=function(e){
   var cell=e.target.closest('.arc-cell');if(!cell||arcBusy)return;
   pointerStart={id:+cell.dataset.index,x:e.clientX,y:e.clientY,pointerId:e.pointerId};
@@ -1025,8 +1026,8 @@ function startCandy(stage){
   if(!pointerStart)return;
   var p=pointerStart;pointerStart=null;
   var dx=e.clientX-p.x,dy=e.clientY-p.y;
-  if(Math.max(Math.abs(dx),Math.abs(dy))<14){suppressCandyClick=true;chooseCell(p.id);setTimeout(function(){suppressCandyClick=false},350);return;}
-  suppressCandyClick=true;setTimeout(function(){suppressCandyClick=false},350);
+  if(Math.max(Math.abs(dx),Math.abs(dy))<14){arcSuppressCandyClick=true;chooseCell(p.id);setTimeout(function(){arcSuppressCandyClick=false},350);return;}
+  arcSuppressCandyClick=true;setTimeout(function(){arcSuppressCandyClick=false},350);
   var target=document.elementFromPoint(e.clientX,e.clientY);
   var destCell=target&&target.closest?target.closest('.arc-cell'):null;
   if(destCell){var dest=+destCell.dataset.index;if(adjacent(p.id,dest))makeMove(p.id,dest);}
