@@ -760,7 +760,7 @@ var L=[
   return {task:'احسب على طريقتك · Rechne auf deinem Weg',vis:d==0?blocks(a)+blocks(b):'',eq:a+(s?' − ':' + ')+b+' = '+blank(),ans:s?a-b:a+b,say:a+(s?' minus ':' plus ')+b,help:'أولاً العشرات ثم الآحاد · erst Zehner, dann Einer: '+a+(s?' − ':' + ')+Math.floor(b/10)*10}}},
  {ar:'ضعف · نصف · جدران الأعداد',de:'Verdoppeln, Halbieren, Zahlenmauern',gen:function(d){var k=R(0,d==0?1:2);
   if(k==0){var n=R(1,[10,20,45][d])*(d==2?1:1);return {task:'ضاعف · Verdopple',vis:'',eq:n+' + '+n+' = '+blank(),ans:2*n,say:'Verdopple '+n,help:n+' + '+n}}
-  if(k==1){var h=R(1,[20,25,49][d]);return {task:'نصّف · Halbiere',vis:'',eq:2*h+' = '+blank()+' + '+blank(),ans:[h,h],say:'Halbiere '+2*h,help:'نصف '+2*h+' · Hälfte von '+2*h}}
+  if(k==1){var h=R(1,[20,25,49][d]);return {task:'نصّف · Halbiere',vis:'',eq:2*h+' = '+blank()+' + '+blank(),ans:[h,h],acceptSum:true,total:2*h,say:'Halbiere '+2*h,help:'اكتب أي عددين مجموعهما '+(2*h)+' · اكتب جزأين يُكَوِّنان '+(2*h)+' · Zwei Zahlen, die zusammen '+(2*h)+' ergeben'}}
   var a=R(1,[10,15,25][d]),b=R(1,[10,15,25][d]),c=R(1,[10,15,25][d]);
   return {task:'ما العدد في القمة؟ · Zahlenmauer: oben = ?',vis:wall(a,b,c),eq:'',ans:a+b+b+c,say:'Zahlenmauer',help:'('+a+'+'+b+') + ('+b+'+'+c+')'}}}
 ];
@@ -779,7 +779,15 @@ function jumpIt(e){e.classList.remove('jump');void e.offsetWidth;e.classList.add
 function say(m){var p=String(m||'').split(' · ');if(lang=='de'){speak(p[1]||p[0],'de-DE')}else if(lang=='ar'){speak(p[0],'ar-SA')}else{speak(p[0],'ar-SA');if(p[1])setTimeout(function(){speak(p[1],'de-DE')},1700)}}
 function sayQuestion(){if(!q)return;var prompt=q.say&&q.say.indexOf(' · ')>=0?q.say:q.task;say(prompt)}
 function renderAlbum(){var a=$('album');if(a)a.innerHTML=IC.map(function(e,i){return '<i class="'+(done(i)?'':'off')+'">'+e+'</i>'}).join('');var g=$('greet');if(g)g.textContent=T('أَهْلًا يا مالِكْ ومُحَمَّد وأَصْدِقائِهِما! · Hallo Malik, Mohammad und ihre Freunde!')}
-function navFocus(dir){var els=[].filter.call(document.querySelectorAll('button:not([disabled])'),function(b){var r=b.getBoundingClientRect();return r.width>0&&r.height>0});var a=document.activeElement;if(!a||els.indexOf(a)<0){if(els.length)els[0].focus();return}var r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,best=null,bs=1e9;els.forEach(function(b){if(b===a)return;var q=b.getBoundingClientRect(),x=q.left+q.width/2-cx,y=q.top+q.height/2-cy,ok,p,s;if(dir=='ArrowUp'){ok=y<-4;p=-y;s=Math.abs(x)}else if(dir=='ArrowDown'){ok=y>4;p=y;s=Math.abs(x)}else if(dir=='ArrowLeft'){ok=x<-4;p=-x;s=Math.abs(y)}else{ok=x>4;p=x;s=Math.abs(y)}if(!ok)return;var sc=p+s*2.5;if(sc<bs){bs=sc;best=b}});if(best){best.focus();best.scrollIntoView({block:'nearest',inline:'nearest'})}}
+function navScope(){if(arcadeOpen)return $('arcade');if($('aboutPanel').classList.contains('open'))return $('aboutPanel');if($('bonusGame').classList.contains('open'))return $('bonusGame');if($('game').style.display==='block')return $('game');if($('win').style.display==='block')return $('win');return $('menu')}
+ function navFocus(dir){
+  var scope=navScope(),els=[].filter.call(scope.querySelectorAll('button:not([disabled]),[tabindex="0"]'),function(b){var r=b.getBoundingClientRect(),s=getComputedStyle(b);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&!b.closest('[aria-hidden="true"]')});
+  if(!els.length)return;var a=document.activeElement;if(els.indexOf(a)<0){els[0].focus();return}
+  var r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,best=null,score=Infinity,axis=dir==='ArrowLeft'||dir==='ArrowRight'?'x':'y';
+  els.forEach(function(b){if(b===a)return;var q=b.getBoundingClientRect(),x=q.left+q.width/2-cx,y=q.top+q.height/2-cy,primary=axis==='x'?x:y,secondary=axis==='x'?y:x,forward=dir==='ArrowRight'||dir==='ArrowDown';if(forward?primary<=2:primary>=-2)return;var s=Math.abs(primary)+Math.abs(secondary)*2.8;if(s<score){score=s;best=b}});
+  if(!best){var candidates=els.filter(function(b){if(b===a)return false;var q=b.getBoundingClientRect(),p=axis==='x'?q.left+q.width/2-cx:q.top+q.height/2-cy;return dir==='ArrowRight'||dir==='ArrowDown'?p<0:p>0});candidates.sort(function(b,c){var x=b.getBoundingClientRect(),y=c.getBoundingClientRect();return axis==='x'?(dir==='ArrowRight'?x.left-y.left:y.left-x.left):(dir==='ArrowDown'?x.top-y.top:y.top-x.top)});best=candidates[0]}
+  if(best){best.focus();best.scrollIntoView({block:'nearest',inline:'nearest'})}
+ }
 function chime(ok){if(window.AndroidSound){try{if(ok)AndroidSound.playCorrect();else AndroidSound.playWrong();return}catch(e){}}if(ok)seq([523,659,784,1047],'triangle',.4,.11);else seq([300,220],'sawtooth',.15,.22)}
 function speak(t,l){if(!sound)return;l=l||'de-DE';if(String(l).toLowerCase().indexOf('ar')===0)t=String(t).replace(/مال[\u064B-\u065F]*ك[\u064B-\u065F]*/g,'مالِكْ');try{if(window.AndroidSound&&AndroidSound.speak){AndroidSound.speak(t,l);return}if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=l;u.rate=.88;var v=speechSynthesis.getVoices().filter(function(x){return x.lang&&x.lang.toLowerCase().indexOf(l.slice(0,2))==0})[0];if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 
@@ -808,7 +816,7 @@ function press(k){if(locked)return;if(k!=='✓')tick();
  if(k==='✓'){return check()}if(k==='⌫'){input=input.slice(0,-1)}else if(input.length<3){input+=k}
  if(blankCount)answerValues[activeBlank]=input;showInput()}
 function numericAnswer(v){return Number(String(v==null?'':v).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/[\\s٬,]/g,''))}
- function check(){if(locked)return;var ok=false;if(blankCount){var slots=$('eq').querySelectorAll('.answer-slot');if(Array.isArray(q.ans)){ok=q.ans.length===slots.length&&q.ans.every(function(expected,i){var typed=answerValues[i]||((slots[i]&&slots[i].textContent.trim())||'');return typed!==''&&numericAnswer(typed)===Number(expected)})}else{var typed=answerValues[0]||((slots[0]&&slots[0].textContent.trim())||'');ok=typed!==''&&numericAnswer(typed)===Number(q.ans)}}else{if(!input)return;ok=numericAnswer(input)===Number(q.ans)}
+ function check(){if(locked)return;var ok=false;if(blankCount){var slots=$('eq').querySelectorAll('.answer-slot');if(q.acceptSum){var vals=Array.prototype.map.call(slots,function(slot,i){return numericAnswer(answerValues[i]||slot.textContent.trim())});ok=vals.length===2&&vals.every(Number.isFinite)&&vals.every(function(v){return v>=0&&v<=99})&&vals[0]+vals[1]===Number(q.total)}else if(Array.isArray(q.ans)){ok=q.ans.length===slots.length&&q.ans.every(function(expected,i){var typed=answerValues[i]||((slots[i]&&slots[i].textContent.trim())||'');return typed!==''&&numericAnswer(typed)===Number(expected)})}else{var typed=answerValues[0]||((slots[0]&&slots[0].textContent.trim())||'');ok=typed!==''&&numericAnswer(typed)===Number(q.ans)}}else{if(!input)return;ok=numericAnswer(input)===Number(q.ans)}
  if(ok){locked=true;chime(true);setMas('ok');run++;$('card').classList.add('pop');var pm=praise((prog[cur]||0)+1);bub(T(pm),'ok');flash('flash-ok');say(pm);
   prog[cur]=(prog[cur]||0)+1;store.set('r100',prog);streak++;celebrateAnswer();
   if(streak>=2&&d<2){d++;streak=0}
@@ -837,7 +845,7 @@ $('nextlv').onclick=function(){start(cur+1)};
 $('snd').onclick=function(){sound=!sound;store.set('r100s',sound);$('snd').textContent=sound?'🔊':'🔇'};
 $('rst').onclick=function(){if(confirm(T('مسح كل التقدم؟ · Fortschritt löschen?'))){prog={};store.set('r100',prog);renderMenu()}};
 $('snd').textContent=sound?'🔊':'🔇';
-var APP_VERSION='2.6.6';
+var APP_VERSION='2.6.7';
 var RELEASES_API='https://api.github.com/repos/anaskasham/MeinMathetrainer/releases/latest';
 var releaseDownload='';
 function aboutStatus(ar,de){$('updateStatus').innerHTML='<div class="ar" dir="rtl">'+ar+'</div><div class="de" dir="ltr">'+de+'</div>';}
