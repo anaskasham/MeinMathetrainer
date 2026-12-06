@@ -791,8 +791,8 @@ function navScope(){
   if(arcadeOpen)return $('arcade');
   if($('aboutPanel').classList.contains('open'))return $('aboutPanel');
   if($('bonusGame').classList.contains('open'))return $('bonusGame');
-  if($('game').style.display!=='none')return $('game');
-  if($('win').style.display!=='none')return $('win');
+  if(window.getComputedStyle($('game')).display!=='none')return $('game');
+  if(window.getComputedStyle($('win')).display!=='none')return $('win');
   return $('menu');
  }
  function navFocus(dir){
