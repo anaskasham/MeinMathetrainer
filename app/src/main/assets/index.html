@@ -610,6 +610,17 @@ button:focus-visible{outline:4px solid #ffcf4a;outline-offset:4px;box-shadow:0 0
  #game .steps{color:#164d69!important}
  #game .task{color:#143f55!important}
 
+
+/* v2.6.6: high contrast level tiles and icon colors */
+#levels .lv{background:linear-gradient(145deg,#f7fcff,#e6f2ff)!important;color:#123b60!important;border:2px solid #8bb9df!important;box-shadow:0 5px 0 #9bbbd5!important}
+#levels .lv b{color:#123b60!important;font-weight:950}
+#levels .lv span{color:#355c82!important}
+#levels .lv .ic{display:inline-flex;align-items:center;justify-content:center;width:2.5em;height:2.5em;border-radius:16px;background:linear-gradient(145deg,#d9eaff,#b8d5f5);border:2px solid #7da9d6;color:#173f70;filter:none;text-shadow:none}
+#levels .lv:nth-child(even) .ic{background:linear-gradient(145deg,#efe4ff,#d6c3fa);border-color:#a88bd8;color:#4a287c}
+#levels .lv.done{border-color:#42a77a!important;box-shadow:inset 0 0 0 2px #42a77a,0 5px 0 #9bbbd5!important}
+#levels .lv .bar{background:#c9d9e8}
+#levels .lv .bar i{background:linear-gradient(90deg,#2676c9,#6742b5)}
+
 </style>
 </head>
 <body>
@@ -796,7 +807,8 @@ function showInput(){var t=input||'\u00a0';$('ans').textContent=t;if(blankCount)
 function press(k){if(locked)return;if(k!=='✓')tick();
  if(k==='✓'){return check()}if(k==='⌫'){input=input.slice(0,-1)}else if(input.length<3){input+=k}
  if(blankCount)answerValues[activeBlank]=input;showInput()}
-function check(){if(locked)return;var ok;if(blankCount){if(Array.isArray(q.ans)){ok=answerValues.length===q.ans.length&&answerValues.every(function(v,i){return v!==''&&+v===q.ans[i]})}else{ok=answerValues[0]!==''&&+answerValues[0]===q.ans}}else{if(!input)return;ok=+input===q.ans}
+function numericAnswer(v){return Number(String(v==null?'':v).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/[\\s٬,]/g,''))}
+ function check(){if(locked)return;var ok=false;if(blankCount){var slots=$('eq').querySelectorAll('.answer-slot');if(Array.isArray(q.ans)){ok=q.ans.length===slots.length&&q.ans.every(function(expected,i){var typed=answerValues[i]||((slots[i]&&slots[i].textContent.trim())||'');return typed!==''&&numericAnswer(typed)===Number(expected)})}else{var typed=answerValues[0]||((slots[0]&&slots[0].textContent.trim())||'');ok=typed!==''&&numericAnswer(typed)===Number(q.ans)}}else{if(!input)return;ok=numericAnswer(input)===Number(q.ans)}
  if(ok){locked=true;chime(true);setMas('ok');run++;$('card').classList.add('pop');var pm=praise((prog[cur]||0)+1);bub(T(pm),'ok');flash('flash-ok');say(pm);
   prog[cur]=(prog[cur]||0)+1;store.set('r100',prog);streak++;celebrateAnswer();
   if(streak>=2&&d<2){d++;streak=0}
@@ -825,7 +837,7 @@ $('nextlv').onclick=function(){start(cur+1)};
 $('snd').onclick=function(){sound=!sound;store.set('r100s',sound);$('snd').textContent=sound?'🔊':'🔇'};
 $('rst').onclick=function(){if(confirm(T('مسح كل التقدم؟ · Fortschritt löschen?'))){prog={};store.set('r100',prog);renderMenu()}};
 $('snd').textContent=sound?'🔊':'🔇';
-var APP_VERSION='2.6.5';
+var APP_VERSION='2.6.6';
 var RELEASES_API='https://api.github.com/repos/anaskasham/MeinMathetrainer/releases/latest';
 var releaseDownload='';
 function aboutStatus(ar,de){$('updateStatus').innerHTML='<div class="ar" dir="rtl">'+ar+'</div><div class="de" dir="ltr">'+de+'</div>';}
