@@ -127,30 +127,15 @@ public class MainActivity extends Activity {
             View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
     }
 
-    private boolean sendRemoteKey(String key) {
-        if (webView == null || !pageReady) return false;
-        String safeKey = key.replace("'", "");
-        webView.evaluateJavascript("window.handleRemoteKey && window.handleRemoteKey('" + safeKey + "')", null);
-        return true;
-    }
-
     @Override public boolean dispatchKeyEvent(KeyEvent event) {
-        if (event.getAction() == KeyEvent.ACTION_DOWN) {
-            switch (event.getKeyCode()) {
-                case KeyEvent.KEYCODE_DPAD_UP: return sendRemoteKey("ArrowUp");
-                case KeyEvent.KEYCODE_DPAD_DOWN: return sendRemoteKey("ArrowDown");
-                case KeyEvent.KEYCODE_DPAD_LEFT: return sendRemoteKey("ArrowLeft");
-                case KeyEvent.KEYCODE_DPAD_RIGHT: return sendRemoteKey("ArrowRight");
-                case KeyEvent.KEYCODE_DPAD_CENTER:
-                case KeyEvent.KEYCODE_ENTER: return sendRemoteKey("Enter");
-                case KeyEvent.KEYCODE_BACK:
-                    if (pageReady && webView != null) {
-                        webView.evaluateJavascript("window.handleBackKey && window.handleBackKey()", null);
-                        return true;
-                    }
-                    break;
+        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+            if (pageReady && webView != null) {
+                webView.evaluateJavascript("window.handleBackKey && window.handleBackKey()", null);
+                return true;
             }
         }
+        // Let Android WebView receive DPAD/ENTER natively. It emits real DOM key
+        // events, keeping directional focus and button activation in one focus system.
         return super.dispatchKeyEvent(event);
     }
 
