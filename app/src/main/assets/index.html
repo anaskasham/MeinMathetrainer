@@ -26,6 +26,8 @@ h1 small{display:block;font-size:.6em;color:var(--mute);font-weight:400}
 .about-actions button{border-radius:14px;padding:.65em 1em;font-weight:700;background:#dcefe9;color:#123f46;border:2px solid #a9ccc2}
 .about-actions .primary{background:#7db9ad}
 #updateStatus{min-height:2.5em;font-weight:700;margin-top:12px}
+.home-update{display:block;width:min(100%,520px);margin:14px auto;padding:.8em 1.1em;border-radius:18px;background:linear-gradient(180deg,#ffe98a,#ffc43d);color:#493000;border:3px solid #fff0a8;box-shadow:0 5px 0 #9a6415;font-weight:1000;font-size:1.08em}
+.home-update:focus-visible{outline:6px solid #fff;outline-offset:4px;box-shadow:0 0 0 10px #0ba995,0 6px 0 #9a6415}
 #levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:2vmin}
 .lv{background:var(--panel);border-radius:18px;padding:16px;text-align:start;display:flex;flex-direction:column;gap:6px;min-height:120px}
 .lv b{font-size:1.15em}.lv span{color:var(--mute);direction:ltr;text-align:start}
@@ -634,6 +636,7 @@ button:focus-visible{outline:4px solid #ffcf4a;outline-offset:4px;box-shadow:0 0
  <div class="hello"><div class="bub" id="greet"></div><div style="color:var(--mute);font-size:.82em;margin-top:4px">أصدقاء التعلّم: عمر · هنا · سعود · سارة · راشد · نورة · مالك · محمد</div></div>
  <div class="album" id="album" aria-hidden="true"></div>
  <p style="color:var(--mute)"><span class="ar">اختر أيَّ مرحلةٍ وابدأ اللعب متى شئت.</span> <span class="de">Wähle jede beliebige Stufe und spiele sofort los.</span></p>
+ <button id="updateHomeBtn" type="button" class="home-update">⬆️ <span class="ar">تحديث التطبيق</span><span class="de">App aktualisieren</span></button>
  <button id="arcadeBtn" type="button">🎮 <span class="ar">عالم الألعاب والمغامرات</span><span class="de">Spielwelt & Abenteuer</span></button>
  <div id="levels"></div>
 </section>
@@ -853,6 +856,7 @@ var RELEASES_API='https://api.github.com/repos/anaskasham/MeinMathetrainer/relea
 var releaseDownload='';
 function aboutStatus(ar,de){$('updateStatus').innerHTML='<div class="ar" dir="rtl">'+ar+'</div><div class="de" dir="ltr">'+de+'</div>';}
 $('aboutBtn').onclick=function(){$('aboutPanel').classList.add('open');$('downloadUpdate').style.display='none';$('appVersion').textContent=APP_VERSION;$('appVersionDe').textContent=APP_VERSION;$('closeAbout').focus()};
+$('updateHomeBtn').onclick=function(){$('aboutBtn').click()};
  $('aboutPanel').addEventListener('keydown',function(e){if(e.key==='Tab'){var b=[].filter.call($('aboutPanel').querySelectorAll('button:not([disabled])'),function(x){return x.offsetWidth>0&&x.offsetHeight>0});if(!b.length)return;var first=b[0],last=b[b.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
 $('closeAbout').onclick=function(){$('aboutPanel').classList.remove('open');$('aboutBtn').focus()};
 $('aboutPanel').addEventListener('click',function(e){if(e.target===$('aboutPanel'))$('closeAbout').click()});
