@@ -613,7 +613,7 @@ button:focus-visible{outline:4px solid #ffcf4a;outline-offset:4px;box-shadow:0 0
 <section id="menu">
  <div class="hello"><div class="bub" id="greet"></div><div style="color:var(--mute);font-size:.82em;margin-top:4px">أصدقاء التعلّم: عمر · هنا · سعود · سارة · راشد · نورة · مالك · محمد</div></div>
  <div class="album" id="album" aria-hidden="true"></div>
- <p style="color:var(--mute)"><span class="ar">أنهِ كل مستوى (٨ إجابات صحيحة) لتفتح المستوى التالي.</span> <span class="de">Schließe jede Stufe ab (10 richtige Antworten), um die nächste zu öffnen.</span></p>
+ <p style="color:var(--mute)"><span class="ar">اختر أيَّ مرحلةٍ وابدأ اللعب متى شئت.</span> <span class="de">Wähle jede beliebige Stufe und spiele sofort los.</span></p>
  <button id="arcadeBtn" type="button">🎮 <span class="ar">عالم الألعاب والمغامرات</span><span class="de">Spielwelt & Abenteuer</span></button>
  <div id="levels"></div>
 </section>
@@ -667,7 +667,7 @@ button:focus-visible{outline:4px solid #ffcf4a;outline-offset:4px;box-shadow:0 0
   <h2 id="bonusTitle"><span class="ar">لعبة الأصدقاء: اعثر على الثنائيات!</span><span class="de">Freunde-Spiel: Finde die Paare!</span></h2>
   <p class="bonus-sub"><span class="ar">اقلب بطاقتين في كل مرة، وابحث عن الصديقين المرتبطين معاً.</span><span class="de">Decke zwei Karten auf und finde die passenden Freunde.</span></p>
   <div id="memoryGrid"></div>
-  <div id="memoryStatus" aria-live="polite"><span class="ar">هيا يا مالِكْ! ❤️</span><span class="de">Los, Malik! ❤️</span></div>
+  <div id="memoryStatus" aria-live="polite"><span class="ar">هَيَّا يا مالِكْ! ❤️</span><span class="de">Los, Malik! ❤️</span></div>
   <div class="bonus-actions">
    <button id="memoryPreview">👀 <span class="ar">لمحة سريعة</span><span class="de">Schnellblick</span></button>
    <button id="memoryRestart">🔄 <span class="ar">العب مرة أخرى</span><span class="de">Nochmal spielen</span></button>
@@ -766,7 +766,7 @@ function speak(t,l){if(!sound)return;l=l||'de-DE';if(String(l).toLowerCase().ind
 var cur=0,q=null,d=0,streak=0,miss=0,input='',locked=false;
 function $(i){return document.getElementById(i)}
 function done(i){return (prog[i]||0)>=NEED}
-function unlocked(i){return i==0||done(i-1)}
+function unlocked(i){return true}
 
 function renderMenu(){var h='';L.forEach(function(l,i){var n=Math.min(prog[i]||0,NEED),u=unlocked(i);
  h+='<button class="lv'+(done(i)?' done':'')+'" data-i="'+i+'"'+(u?'':' disabled')+' style="border-top:7px solid hsl('+(i*36+170)+' 65% 58%)"><div class="ic">'+(u?IC[i]:'🔒')+'</div><b>'+(done(i)?'✅ ':'')+(i+1)+'. '+(lang=='de'?l.de:l.ar)+'</b>'+(lang=='both'?'<span>'+l.de+'</span>':'')+'<div class="bar"><i style="width:'+(n/NEED*100)+'%"></i></div></button>'});
@@ -778,7 +778,7 @@ function show(id){['menu','game','win'].forEach(function(s){$(s).style.display=s
 function start(i){cur=i;d=Math.min(2,Math.floor((prog[i]||0)/3));streak=0;miss=0;run=0;show('game');next();var k0=document.querySelector('#pad [data-k="5"]');if(k0)try{k0.focus()}catch(e){}}
 function next(){locked=false;input='';miss=0;heroIndex=(heroIndex+1)%HEROES.length;q=L[cur].gen(d);
  $('task').textContent=T(q.task);$('vis').innerHTML=q.vis||'';$('vis').setAttribute('aria-label','تمثيل بصري للعشرات والآحاد');$('eq').innerHTML=q.eq||'';$('steps').textContent=q.steps||'';
- $('ans').innerHTML='&nbsp;';bub(T('هيا يا مالِكْ! · Los, Malik!'),'');setMas('hi');
+ $('ans').innerHTML='&nbsp;';bub(T('هَيَّا يا مالِكْ! · Los, Malik!'),'');setMas('hi');
  var n=Math.min(prog[cur]||0,NEED);$('pb').style.width=(n/NEED*100)+'%';setStars(n);
  $('card').classList.remove('pop','flash-ok','flash-no');void $('card').offsetWidth;$('card').classList.add('pop');
  setTimeout(function(){sayQuestion()},250)}
@@ -815,7 +815,7 @@ $('nextlv').onclick=function(){start(cur+1)};
 $('snd').onclick=function(){sound=!sound;store.set('r100s',sound);$('snd').textContent=sound?'🔊':'🔇'};
 $('rst').onclick=function(){if(confirm(T('مسح كل التقدم؟ · Fortschritt löschen?'))){prog={};store.set('r100',prog);renderMenu()}};
 $('snd').textContent=sound?'🔊':'🔇';
-var APP_VERSION='2.6.1';
+var APP_VERSION='2.6.4';
 var RELEASES_API='https://api.github.com/repos/anaskasham/MeinMathetrainer/releases/latest';
 var releaseDownload='';
 function aboutStatus(ar,de){$('updateStatus').innerHTML='<div class="ar" dir="rtl">'+ar+'</div><div class="de" dir="ltr">'+de+'</div>';}
@@ -877,7 +877,7 @@ function previewMemory(){
  memPreviewing=true;memBusy=true;renderMemory();
  memoryPraise('احفظ أماكن الصور بسرعة!','Merke dir die Bilder und ihre Plätze!');
  var b=$('memoryPreview');b.disabled=true;
- memPreviewTimer=setTimeout(function(){memPreviewing=false;memBusy=false;renderMemory();b.disabled=false;memoryPraise('هيا يا مالِكْ، ابحث عن الأزواج!','Los, Malik! Finde die Paare!')},1400);
+ memPreviewTimer=setTimeout(function(){memPreviewing=false;memBusy=false;renderMemory();b.disabled=false;memoryPraise('هَيَّا يا مالِكْ، ابحث عن الأزواج!','Los, Malik! Finde die Paare!')},1400);
 }
 function flipMemory(i){
  if(memPreviewing||memBusy||memOpen.indexOf(i)>=0||memMatched[memCards[i].pair])return;
@@ -910,7 +910,7 @@ function applyLang(){document.body.dataset.lang=lang;var h=document.documentElem
 $('mas0').innerHTML=mascot('home');$('mas0').type='button';$('mas0').setAttribute('aria-label','اضغط لتحية مالِكْ ومحمد');applyLang();show('menu');renderMenu();
 function poke(id,fn){$(id).onclick=function(){var m=CP[R(0,CP.length-1)];fn(m);jumpIt($(id));if(id==='mas'){setMas('wave');bub(T(m),'ok')}say(m);chime(true)}}
 poke('mas0',function(m){$('greet').textContent=T(m);$('mas0').classList.remove('jump');$('mas0').classList.add('wave')});poke('mas',function(m){bub(T(m),'ok')});poke('mas2',function(){confetti()});
-document.addEventListener('keydown',function(e){if(/^Arrow/.test(e.key)){e.preventDefault();navFocus(e.key)}else if((e.key==='Escape'||e.key==='BrowserBack'||e.key==='GoBack')&&window.__back())e.preventDefault()});
+document.addEventListener('keydown',function(e){if(arcadeOpen&&(/^Arrow/.test(e.key)||e.key==='Enter'||e.key===' '||e.key==='Escape')){e.preventDefault();arcadeKey(e.key);return}if(/^Arrow/.test(e.key)){e.preventDefault();navFocus(e.key)}else if((e.key==='Escape'||e.key==='BrowserBack'||e.key==='GoBack')&&window.__back())e.preventDefault()});
 window.__back=function(){if($('game').style.display==='block'||$('win').style.display==='block'){show('menu');renderMenu();return true}return false};
  window.handleRemoteKey=function(key){if(/^Arrow/.test(key)){navFocus(key);return true;}if(key==='Enter'||key===' '){var a=document.activeElement;if(a&&a.tagName==='BUTTON'&&!a.disabled){a.click();return true;}if($('game').style.display==='block'){press('✓');return true;}}return false;};
  window.handleBackKey=function(){return window.__back();};
@@ -1059,17 +1059,37 @@ function startCandy(stage){
 function arcadeKey(k){
  if(!arcadeOpen)return false;
  if(k==='Escape'||k==='Back'){closeArcade();return true;}
- var active=document.activeElement,board=$('candyBoard'),children=board.children;
- if(active&&active.classList&&active.classList.contains('arc-cell')){
-  var ix=+active.dataset.index,ni=ix;
+ var active=document.activeElement,board=$('candyBoard'),cells=board.children,idx=-1;
+ if(active&&active.classList&&active.classList.contains('arc-cell'))idx=+active.dataset.index;
+ if(idx>=0){
+  var row=Math.floor(idx/ARC_N),col=idx%ARC_N,next=idx;
   if(k==='Enter'||k===' '){active.click();return true;}
-  if(k==='ArrowLeft'){if(ix%ARC_N===0){$('arcHome').focus();return true;}ni=ix-1;}
-  if(k==='ArrowRight'){if(ix%ARC_N===ARC_N-1){$('arcExit').focus();return true;}ni=ix+1;}
-  if(k==='ArrowUp'){if(ix<ARC_N){$('arcHome').focus();return true;}ni=ix-ARC_N;}
-  if(k==='ArrowDown'){if(ix>=ARC_N*(ARC_N-1)){$('arcRestart').focus();return true;}ni=ix+ARC_N;}
-  if(/^Arrow/.test(k)){var next=children[ni];if(next)next.focus();return true;}
+  if(k==='ArrowLeft'){if(col>0)next=idx-1;else{$('arcHome').focus();return true;}}
+  else if(k==='ArrowRight'){if(col<ARC_N-1)next=idx+1;else{$('arcExit').focus();return true;}}
+  else if(k==='ArrowUp'){if(row>0)next=idx-ARC_N;else{$('arcHome').focus();return true;}}
+  else if(k==='ArrowDown'){if(row<ARC_N-1)next=idx+ARC_N;else{$('arcRestart').focus();return true;}}
+  else return true;
+  if(cells[next])cells[next].focus();return true;
  }
- if(k==='Enter'||k===' '){if(active&&active.tagName==='BUTTON'){active.click();return true;}}
+ if(active&&active.id==='arcHome'){
+  if(k==='Enter'||k===' '){active.click();return true;}
+  if(k==='ArrowDown'||k==='ArrowRight'){if(cells[0])cells[0].focus();return true;}
+  if(k==='ArrowLeft'||k==='ArrowUp'){$('arcExit').focus();return true;}
+  return true;
+ }
+ if(active&&active.id==='arcExit'){
+  if(k==='Enter'||k===' '){active.click();return true;}
+  if(k==='ArrowDown'||k==='ArrowLeft'){$('arcRestart').focus();return true;}
+  if(k==='ArrowUp'||k==='ArrowRight'){$('arcHome').focus();return true;}
+  return true;
+ }
+ if(active&&active.id==='arcRestart'){
+  if(k==='Enter'||k===' '){active.click();return true;}
+  if(k==='ArrowUp'||k==='ArrowLeft'){var last=cells[cells.length-1];if(last)last.focus();return true;}
+  if(k==='ArrowRight'||k==='ArrowDown'){$('arcExit').focus();return true;}
+  return true;
+ }
+ if(k==='Enter'||k===' '){if(active&&active.tagName==='BUTTON'){active.click();return true;}if(cells[0])cells[0].focus();return true;}
  if(/^Arrow/.test(k)){navFocus(k);return true;}
  return true;
 }
