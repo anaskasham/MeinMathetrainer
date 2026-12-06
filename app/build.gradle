@@ -15,8 +15,8 @@ android {
         applicationId 'de.meinmathetrainer.tv'
         minSdk 23
         targetSdk 28
-        versionCode 38
-        versionName '2.6.5'
+        versionCode 39
+        versionName '2.6.6'
     }
     lint {
         // This app is distributed as a sideloaded Android TV APK, not through Google Play.
