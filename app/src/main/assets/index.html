@@ -793,7 +793,7 @@ function navScope(){
   if($('bonusGame').classList.contains('open'))return $('bonusGame');
   if(window.getComputedStyle($('game')).display!=='none')return $('game');
   if(window.getComputedStyle($('win')).display!=='none')return $('win');
-  return $('menu');
+  return document.querySelector('.wrap')||document.body;
  }
  function navFocus(dir){
   var scope=navScope();
@@ -804,7 +804,7 @@ function navScope(){
   });
   if(!els.length)return;
   var a=document.activeElement,activeIndex=els.indexOf(a);
-  if(activeIndex<0){a=els[0];activeIndex=0;}
+  if(activeIndex<0){a=els[0];try{a.focus({preventScroll:true})}catch(e){a.focus()}return;}
   var r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
   var horizontal=dir==='ArrowLeft'||dir==='ArrowRight',forward=dir==='ArrowRight'||dir==='ArrowDown';
   var best=null,bestScore=Infinity;
