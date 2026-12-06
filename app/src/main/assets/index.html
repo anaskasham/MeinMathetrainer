@@ -26,8 +26,6 @@ h1 small{display:block;font-size:.6em;color:var(--mute);font-weight:400}
 .about-actions button{border-radius:14px;padding:.65em 1em;font-weight:700;background:#dcefe9;color:#123f46;border:2px solid #a9ccc2}
 .about-actions .primary{background:#7db9ad}
 #updateStatus{min-height:2.5em;font-weight:700;margin-top:12px}
-.home-update{display:block;width:min(100%,520px);margin:14px auto;padding:.8em 1.1em;border-radius:18px;background:linear-gradient(180deg,#ffe98a,#ffc43d);color:#493000;border:3px solid #fff0a8;box-shadow:0 5px 0 #9a6415;font-weight:1000;font-size:1.08em}
-.home-update:focus-visible{outline:6px solid #fff;outline-offset:4px;box-shadow:0 0 0 10px #0ba995,0 6px 0 #9a6415}
 #levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:2vmin}
 .lv{background:var(--panel);border-radius:18px;padding:16px;text-align:start;display:flex;flex-direction:column;gap:6px;min-height:120px}
 .lv b{font-size:1.15em}.lv span{color:var(--mute);direction:ltr;text-align:start}
@@ -643,7 +641,7 @@ body[data-lang="ar"] .lv b,body[data-lang="ar"] .task,body[data-lang="ar"] .bub,
  <div class="hello"><div class="bub" id="greet"></div><div style="color:var(--mute);font-size:.82em;margin-top:4px">أصدقاء التعلّم: عمر · هنا · سعود · سارة · راشد · نورة · مالك · محمد</div></div>
  <div class="album" id="album" aria-hidden="true"></div>
  <p style="color:var(--mute)"><span class="ar">اختر أيَّ مرحلةٍ وابدأ اللعب متى شئت.</span> <span class="de">Wähle jede beliebige Stufe und spiele sofort los.</span></p>
- <button id="updateHomeBtn" type="button" class="home-update">⬆️ <span class="ar">تحديث التطبيق</span><span class="de">App aktualisieren</span></button>
+ 
  <button id="arcadeBtn" type="button">🎮 <span class="ar">عالم الألعاب والمغامرات</span><span class="de">Spielwelt & Abenteuer</span></button>
  <div id="levels"></div>
 </section>
@@ -789,20 +787,43 @@ function jumpIt(e){e.classList.remove('jump');void e.offsetWidth;e.classList.add
 function say(m){var p=String(m||'').split(' · ');if(lang=='de'){speak(p[1]||p[0],'de-DE')}else if(lang=='ar'){speak(p[0],'ar-SA')}else{speak(p[0],'ar-SA');if(p[1])setTimeout(function(){speak(p[1],'de-DE')},1700)}}
 function sayQuestion(){if(!q)return;var prompt=q.say&&q.say.indexOf(' · ')>=0?q.say:q.task;say(prompt)}
 function renderAlbum(){var a=$('album');if(a)a.innerHTML=IC.map(function(e,i){return '<i class="'+(done(i)?'':'off')+'">'+e+'</i>'}).join('');var g=$('greet');if(g)g.textContent=T('أَهْلًا يا مالِكْ ومُحَمَّد وأَصْدِقائِهِما! · Hallo Malik, Mohammad und ihre Freunde!')}
-function navScope(){if(arcadeOpen)return $('arcade');if($('aboutPanel').classList.contains('open'))return $('aboutPanel');if($('bonusGame').classList.contains('open'))return $('bonusGame');if($('game').style.display==='block')return $('game');if($('win').style.display==='block')return $('win');return document.querySelector('.wrap')||document.body}
+function navScope(){
+  if(arcadeOpen)return $('arcade');
+  if($('aboutPanel').classList.contains('open'))return $('aboutPanel');
+  if($('bonusGame').classList.contains('open'))return $('bonusGame');
+  if($('game').style.display!=='none')return $('game');
+  if($('win').style.display!=='none')return $('win');
+  return $('menu');
+ }
  function navFocus(dir){
   var scope=navScope();
-  var els=[].filter.call(scope.querySelectorAll('button:not([disabled]),[tabindex="0"]'),function(b){var r=b.getBoundingClientRect(),cs=getComputedStyle(b);return r.width>0&&r.height>0&&cs.visibility!=='hidden'&&cs.display!=='none'&&cs.visibility!=='collapse'&&!b.closest('[aria-hidden="true"]')&&!b.closest('[inert]')});
+  if(!scope)return;
+  var els=[].filter.call(scope.querySelectorAll('button:not([disabled]),[tabindex="0"]'),function(b){
+   var r=b.getBoundingClientRect(),cs=window.getComputedStyle(b);
+   return r.width>0&&r.height>0&&cs.display!=='none'&&cs.visibility==='visible'&&cs.pointerEvents!=='none'&&!b.closest('[aria-hidden="true"]')&&!b.closest('[inert]');
+  });
   if(!els.length)return;
-  var a=document.activeElement;
-  if(els.indexOf(a)<0){els[0].focus();els[0].scrollIntoView({block:'nearest',inline:'nearest'});return;}
-  var r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,best=null,score=Infinity,axis=(dir==='ArrowLeft'||dir==='ArrowRight')?'x':'y',forward=(dir==='ArrowRight'||dir==='ArrowDown');
-  els.forEach(function(b){if(b===a)return;var q=b.getBoundingClientRect(),x=q.left+q.width/2-cx,y=q.top+q.height/2-cy,p=axis==='x'?x:y,secondary=axis==='x'?y:x;if(forward?p<=3:p>=-3)return;var d=Math.abs(p)+Math.abs(secondary)*2.2;if(d<score){score=d;best=b;}});
-  if(!best){var candidates=els.filter(function(b){if(b===a)return false;var q=b.getBoundingClientRect(),p=axis==='x'?q.left+q.width/2-cx:q.top+q.height/2-cy;return forward?p< -3:p>3;});candidates.sort(function(b,c){var x=b.getBoundingClientRect(),y=c.getBoundingClientRect();if(axis==='x')return forward?x.left-y.left:y.left-x.left;return forward?x.top-y.top:y.top-x.top;});best=candidates[0];}
-  if(best){best.focus();best.scrollIntoView({block:'nearest',inline:'nearest'});}
+  var a=document.activeElement,activeIndex=els.indexOf(a);
+  if(activeIndex<0){a=els[0];activeIndex=0;}
+  var r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  var horizontal=dir==='ArrowLeft'||dir==='ArrowRight',forward=dir==='ArrowRight'||dir==='ArrowDown';
+  var best=null,bestScore=Infinity;
+  els.forEach(function(b){
+   if(b===a)return;
+   var q=b.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy;
+   var primary=horizontal?dx:dy,secondary=horizontal?dy:dx;
+   if(forward?primary<=2:primary>=-2)return;
+   var score=Math.abs(primary)+Math.abs(secondary)*2.5;
+   if(score<bestScore){bestScore=score;best=b;}
+  });
+  if(best){
+   try{best.focus({preventScroll:true})}catch(e){best.focus()}
+   if(best.scrollIntoView)best.scrollIntoView({block:'nearest',inline:'nearest'});
+  }else if(activeIndex<0){
+   try{a.focus({preventScroll:true})}catch(e){a.focus()}
+  }
  }
-
-function chime(ok){if(window.AndroidSound){try{if(ok)AndroidSound.playCorrect();else AndroidSound.playWrong();return}catch(e){}}if(ok)seq([523,659,784,1047],'triangle',.4,.11);else seq([300,220],'sawtooth',.15,.22)}
+ function chime(ok){if(window.AndroidSound){try{if(ok)AndroidSound.playCorrect();else AndroidSound.playWrong();return}catch(e){}}if(ok)seq([523,659,784,1047],'triangle',.4,.11);else seq([300,220],'sawtooth',.15,.22)}
 function speak(t,l){if(!sound)return;l=l||'de-DE';if(String(l).toLowerCase().indexOf('ar')===0)t=String(t).replace(/مال[\u064B-\u065F]*ك[\u064B-\u065F]*/g,'مالِكْ');try{if(window.AndroidSound&&AndroidSound.speak){AndroidSound.speak(t,l);return}if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=l;u.rate=.88;var v=speechSynthesis.getVoices().filter(function(x){return x.lang&&x.lang.toLowerCase().indexOf(l.slice(0,2))==0})[0];if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 
 /* ---- state ---- */
@@ -815,7 +836,7 @@ function renderMenu(){var h='';L.forEach(function(l,i){var n=Math.min(prog[i]||0
  h+='<button class="lv'+(done(i)?' done':'')+'" data-i="'+i+'"'+(u?'':' disabled')+' style="border-top:7px solid hsl('+(i*36+170)+' 65% 58%)"><div class="ic">'+(u?IC[i]:'🔒')+'</div><b>'+(done(i)?'✅ ':'')+(i+1)+'. '+(lang=='de'?l.de:l.ar)+'</b>'+(lang=='both'?'<span>'+l.de+'</span>':'')+'<div class="bar"><i style="width:'+(n/NEED*100)+'%"></i></div></button>'});
  $('levels').innerHTML=h;renderAlbum();
  [].forEach.call(document.querySelectorAll('.lv'),function(b){b.onclick=function(){if(!b.disabled)start(+b.dataset.i)}});
- var f=$('updateHomeBtn')||document.querySelector('.lv:not([disabled]):not(.done)')||document.querySelector('.lv');if(f&&$('menu').style.display!=='none')try{f.focus({preventScroll:true})}catch(e){}}
+ var f=document.querySelector('.lv:not([disabled])')||$('arcadeBtn');if(f&&$('menu').style.display!=='none')try{f.focus({preventScroll:true})}catch(e){}}
 
 function show(id){['menu','game','win'].forEach(function(s){$(s).style.display=s==id?'block':'none'})}
 function start(i){cur=i;d=Math.min(2,Math.floor((prog[i]||0)/3));streak=0;miss=0;run=0;show('game');next();var k0=document.querySelector('#pad [data-k="5"]');if(k0)try{k0.focus()}catch(e){}}
@@ -864,7 +885,7 @@ var RELEASES_API='https://api.github.com/repos/anaskasham/MeinMathetrainer/relea
 var releaseDownload='';
 function aboutStatus(ar,de){$('updateStatus').innerHTML='<div class="ar" dir="rtl">'+ar+'</div><div class="de" dir="ltr">'+de+'</div>';}
 $('aboutBtn').onclick=function(){$('aboutPanel').classList.add('open');$('downloadUpdate').style.display='none';$('appVersion').textContent=APP_VERSION;$('appVersionDe').textContent=APP_VERSION;$('closeAbout').focus()};
-$('updateHomeBtn').onclick=function(){$('aboutBtn').click()};
+
  $('aboutPanel').addEventListener('keydown',function(e){if(e.key==='Tab'){var b=[].filter.call($('aboutPanel').querySelectorAll('button:not([disabled])'),function(x){return x.offsetWidth>0&&x.offsetHeight>0});if(!b.length)return;var first=b[0],last=b[b.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
 $('closeAbout').onclick=function(){$('aboutPanel').classList.remove('open');$('aboutBtn').focus()};
 $('aboutPanel').addEventListener('click',function(e){if(e.target===$('aboutPanel'))$('closeAbout').click()});
